@@ -1,5 +1,6 @@
+import { env } from "cloudflare:workers";
 import OAuthProvider from "@cloudflare/workers-oauth-provider";
-import { McpServer, } from "@modelcontextprotocol/server";
+import { McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler, getMcpAuthContext } from "agents/mcp/server";
 import { z } from "zod";
 import { handleAccessRequest } from "./access-handler";
@@ -7,14 +8,7 @@ import type { Props } from "./workers-oauth-utils";
 
 const ALLOWED_EMAILS = new Set(["redaccion@sombrerovueltiao.co"]);
 
-interface Env {
-  MCP_RESOURCE: string;
-  EDITORIAL_DRAFTS_URL: string;
-  EDITORIAL_ACCESS_CLIENT_ID: string;
-  EDITORIAL_ACCESS_CLIENT_SECRET: string;
-}
-
-function createServer(env: Env) {
+function createServer() {
   const server = new McpServer({
     name: "Sombrero Vueltiao Editorial",
     version: "1.1.0",
@@ -96,7 +90,7 @@ function createServer(env: Env) {
   return server;
 }
 
-const mcpHandler = createMcpHandler((env: Env) => createServer(env));
+const mcpHandler = createMcpHandler(createServer);
 const apiHandler = {
   fetch(request: Request, bindings: Env, ctx: ExecutionContext) {
     return mcpHandler(request, bindings, ctx);
