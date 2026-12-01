@@ -6,11 +6,11 @@ import { z } from "zod";
 import { handleAccessRequest } from "./access-handler";
 import type { Props } from "./workers-oauth-utils";
 
-const ALLOWED_EMAILS = new Set(["<INSERT EMAIL>"]);
+const ALLOWED_EMAILS = new Set(["redaccion@sombrerovueltiao.co"]);
 
 function createServer() {
 	const server = new McpServer({
-		name: "Access OAuth Proxy Demo",
+		name: "Sombrero Vueltiao Editorial",
 		version: "1.0.0",
 	});
 	const props = getMcpAuthContext()?.props as Props | undefined;
