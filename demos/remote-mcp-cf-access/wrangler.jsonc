@@ -12,6 +12,8 @@
   // https://<worker-name>.<your-subdomain>.workers.dev/mcp
   "vars": {
     "MCP_RESOURCE": "https://sombrero-vueltiao-editorial-mcp.sombrerovueltiao.workers.dev/mcp",
+    "EDITORIAL_DRAFTS_URL": "https://sombrerovueltiao.co/api/integration/editorial/drafts",
+    "EDITORIAL_ACCESS_CLIENT_ID": "a3ab8cad2cd626e43124c55fbed97431.access",
     "ACCESS_CLIENT_ID": "99546b4ae85ee5ad7edd9d44d055ba8a25cacfce3c47bd3d6d03048e90351767",
     "ACCESS_TOKEN_URL": "https://shy-waterfall-8a94.cloudflareaccess.com/cdn-cgi/access/sso/oidc/99546b4ae85ee5ad7edd9d44d055ba8a25cacfce3c47bd3d6d03048e90351767/token",
     "ACCESS_AUTHORIZATION_URL": "https://shy-waterfall-8a94.cloudflareaccess.com/cdn-cgi/access/sso/oidc/99546b4ae85ee5ad7edd9d44d055ba8a25cacfce3c47bd3d6d03048e90351767/authorization",
@@ -35,7 +37,8 @@
   "secrets": {
     "required": [
       "ACCESS_CLIENT_SECRET",
-      "COOKIE_ENCRYPTION_KEY"
+      "COOKIE_ENCRYPTION_KEY",
+      "EDITORIAL_ACCESS_CLIENT_SECRET"
     ]
   }
 }
