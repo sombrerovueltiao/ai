@@ -265,9 +265,24 @@ async function verifyToken(env: Env, token: string) {
 
 	const claims = jwt.payload;
 	const now = Math.floor(Date.now() / 1000);
-	// Validate expiration
-	if (claims.exp < now) {
-		throw new Error("expired token");
+	const expectedIssuer = new URL(env.ACCESS_AUTHORIZATION_URL).origin;
+	const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+
+	// Validate the token's intended issuer, client audience, and time window.
+	if (claims.iss !== expectedIssuer) {
+		throw new Error("invalid token issuer");
+	}
+	if (!audiences.includes(env.ACCESS_CLIENT_ID)) {
+		throw new Error("invalid token audience");
+	}
+	if (typeof claims.exp !== "number" || claims.exp <= now) {
+		throw new Error("expired or invalid token");
+	}
+	if (typeof claims.nbf === "number" && claims.nbf > now) {
+		throw new Error("token is not active yet");
+	}
+	if (typeof claims.sub !== "string" || !claims.sub || typeof claims.email !== "string" || !claims.email) {
+		throw new Error("token is missing required identity claims");
 	}
 
 	return claims;
