@@ -151,3 +151,38 @@ For clients that do not support remote MCP servers or OAuth directly, `mcp-remot
 - Bridges local STDIO clients to the remote Streamable HTTP endpoint
 - Opens the browser-based OAuth flow
 - Forwards MCP requests and responses between the client and server
+
+
+## Sombrero Vueltiao editorial deployment
+
+This fork is configured for the Sombrero Vueltiao editorial MCP server.
+
+- Worker name: `sombrero-vueltiao-editorial-mcp`
+- Worker URL: `https://sombrero-vueltiao-editorial-mcp.sombrerovueltiao.workers.dev`
+- MCP endpoint: `https://sombrero-vueltiao-editorial-mcp.sombrerovueltiao.workers.dev/mcp`
+- OAuth callback: `https://sombrero-vueltiao-editorial-mcp.sombrerovueltiao.workers.dev/callback`
+- Cloudflare KV namespace: `SOMBRERO_EDITORIAL_MCP_OAUTH` (already referenced by `wrangler.jsonc`)
+- Editorial API: `https://sombrerovueltiao.co/api/integration/editorial/drafts`
+
+When connecting this repository in Workers Builds, set the root directory to
+`demos/remote-mcp-cf-access`. The project uses the `wrangler.jsonc` in that directory.
+Do not connect or deploy this project over the production `sombrero-vueltiao` Worker.
+
+Create an Access for SaaS OIDC application and register the OAuth callback URL above.
+Configure these Worker secrets from the OIDC application and the existing editorial
+Service Token:
+
+- `ACCESS_CLIENT_ID`
+- `ACCESS_CLIENT_SECRET`
+- `ACCESS_TOKEN_URL`
+- `ACCESS_AUTHORIZATION_URL`
+- `ACCESS_JWKS_URL`
+- `COOKIE_ENCRYPTION_KEY` (a new random secret, at least 32 bytes)
+- `EDITORIAL_SERVICE_TOKEN_ID`
+- `EDITORIAL_SERVICE_TOKEN_SECRET`
+
+The MCP server exposes only `crear_borrador_articulo`, and only to
+`redaccion@sombrerovueltiao.co`. That tool calls the protected editorial API and
+creates records with draft status. It does not publish, edit, or delete articles.
+
+Never commit secret values to Git. Configure them as Worker secrets in Cloudflare.
