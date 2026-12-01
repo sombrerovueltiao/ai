@@ -44,12 +44,12 @@ function createServer() {
 
         let response: Response;
         try {
-          response = await fetch(env.EDITORIAL_DRAFTS_URL, {
+          response = await fetch(editorialEnv.EDITORIAL_DRAFTS_URL, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              "CF-Access-Client-Id": env.EDITORIAL_ACCESS_CLIENT_ID,
-              "CF-Access-Client-Secret": env.EDITORIAL_ACCESS_CLIENT_SECRET,
+              "CF-Access-Client-Id": editorialEnv.EDITORIAL_ACCESS_CLIENT_ID,
+              "CF-Access-Client-Secret": editorialEnv.EDITORIAL_ACCESS_CLIENT_SECRET,
             },
             body: JSON.stringify({ title, body, excerpt: excerpt ?? "", category: category ?? "Actualidad" }),
           });
