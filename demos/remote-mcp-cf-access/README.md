@@ -164,7 +164,7 @@ This fork is configured for the Sombrero Vueltiao editorial MCP server.
 - Cloudflare KV namespace: `SOMBRERO_EDITORIAL_MCP_OAUTH` (already referenced by `wrangler.jsonc`)
 - Editorial API: `https://sombrerovueltiao.co/api/integration/editorial/drafts`
 
-When connecting this repository in Workers Builds, keep the root directory at the repository root (`/`) so Cloudflare can use the root `package.json` and `pnpm-lock.yaml`. Use `pnpm install --frozen-lockfile` as the build command and `pnpm exec wrangler deploy --config demos/remote-mcp-cf-access/wrangler.jsonc` as the deploy command. Do not deploy from the `main` branch until this pull request has been reviewed and merged. Do not connect or deploy this project over the production `sombrero-vueltiao` Worker.
+When connecting this repository in Workers Builds, keep the root directory at the repository root (`/`) so Cloudflare can use the root `package.json` and `pnpm-lock.yaml`. Use `pnpm install --frozen-lockfile --ignore-scripts` as the build command and `pnpm exec wrangler deploy --config demos/remote-mcp-cf-access/wrangler.jsonc` as the deploy command. The `--ignore-scripts` flag avoids running the monorepo root `postinstall` build across unrelated packages. Do not deploy from the `main` branch until this pull request has been reviewed and merged. Do not connect or deploy this project over the production `sombrero-vueltiao` Worker.
 
 Create an Access for SaaS OIDC application and register the OAuth callback URL above.
 Configure these Worker secrets from the OIDC application and the existing editorial
