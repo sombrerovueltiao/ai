@@ -9,6 +9,9 @@ interface __BaseEnv_Env {
 	ACCESS_TOKEN_URL: string;
 	ACCESS_AUTHORIZATION_URL: string;
 	ACCESS_JWKS_URL: string;
+	EDITORIAL_DRAFTS_URL: string;
+	EDITORIAL_ACCESS_CLIENT_ID: string;
+	EDITORIAL_ACCESS_CLIENT_SECRET: string;
 	COOKIE_ENCRYPTION_KEY: string;
 }
 declare namespace Cloudflare {
