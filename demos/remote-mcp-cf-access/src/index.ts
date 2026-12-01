@@ -6,55 +6,75 @@ import { z } from "zod";
 import { handleAccessRequest } from "./access-handler";
 import type { Props } from "./workers-oauth-utils";
 
-const ALLOWED_EMAILS = new Set(["<INSERT EMAIL>"]);
+const ALLOWED_EMAILS = new Set(["redaccion@sombrerovueltiao.co"]);
 
 function createServer() {
 	const server = new McpServer({
-		name: "Access OAuth Proxy Demo",
+		name: "Sombrero Vueltiao Editorial",
 		version: "1.0.0",
 	});
 	const props = getMcpAuthContext()?.props as Props | undefined;
 
-	server.registerTool(
-		"add",
-		{
-			description: "Add two numbers the way only MCP can",
-			inputSchema: z.object({ a: z.number(), b: z.number() }),
-		},
-		async ({ a, b }) => ({
-			content: [{ text: String(a + b), type: "text" }],
-		}),
-	);
-
-	// Dynamically add tools based on the authenticated user's email.
-	if (props && ALLOWED_EMAILS.has(props.email)) {
+	if (props && ALLOWED_EMAILS.has(props.email.toLowerCase())) {
 		server.registerTool(
-			"generateImage",
+			"crear_borrador_articulo",
 			{
 				description:
-					"Generate an image using the `flux-1-schnell` model. Works best with 8 steps.",
+					"Crea un artículo como BORRADOR en el editor de Sombrero Vueltiao. Nunca publica el artículo. Requiere título y cuerpo; admite resumen y categoría.",
 				inputSchema: z.object({
-					prompt: z
-						.string()
-						.describe("A text description of the image you want to generate."),
-					steps: z
-						.number()
-						.min(4)
-						.max(8)
-						.default(4)
-						.describe(
-							"The number of diffusion steps; higher values can improve quality but take longer. Must be between 4 and 8, inclusive.",
-						),
+					title: z.string().trim().min(1).max(240).describe("Título del artículo"),
+					body: z.string().trim().min(1).max(100000).describe("Contenido completo del artículo en HTML o texto"),
+					excerpt: z.string().trim().max(500).optional().describe("Resumen o entradilla"),
+					category: z.string().trim().max(80).optional().describe("Categoría editorial; por defecto Actualidad"),
 				}),
 			},
-			async ({ prompt, steps }) => {
-				const response = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {
-					prompt,
-					steps,
+			async ({ title, body, excerpt, category }) => {
+				const required = [
+					env.EDITORIAL_API_URL,
+					env.EDITORIAL_SERVICE_TOKEN_ID,
+					env.EDITORIAL_SERVICE_TOKEN_SECRET,
+				];
+				if (required.some((value) => !value)) {
+					return {
+						content: [{ type: "text", text: "La integración editorial aún no está configurada completamente." }],
+						isError: true,
+					};
+				}
+
+				const response = await fetch(env.EDITORIAL_API_URL, {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+						"CF-Access-Client-Id": env.EDITORIAL_SERVICE_TOKEN_ID,
+						"CF-Access-Client-Secret": env.EDITORIAL_SERVICE_TOKEN_SECRET,
+					},
+					body: JSON.stringify({
+						title,
+						body,
+						excerpt: excerpt ?? "",
+						category: category ?? "Actualidad",
+					}),
 				});
 
+				const result = await response.json().catch(() => null) as
+					| { ok?: boolean; status?: string; post?: { id?: number; title?: string }; error?: string }
+					| null;
+
+				if (!response.ok || !result?.ok || result.status !== "draft") {
+					return {
+						content: [{
+							type: "text",
+							text: `No se pudo guardar el borrador (HTTP ${response.status}). ${result?.error ?? "Respuesta no válida del editor."}`,
+						}],
+						isError: true,
+					};
+				}
+
 				return {
-					content: [{ data: response.image!, mimeType: "image/jpeg", type: "image" }],
+					content: [{
+						type: "text",
+						text: `Borrador creado correctamente. ID: ${result.post?.id ?? "no informado"}. Título: ${result.post?.title ?? title}. Estado: BORRADOR. No se publicó.`,
+					}],
 				};
 			},
 		);
@@ -77,6 +97,5 @@ export default new OAuthProvider<Env>({
 	clientRegistrationEndpoint: "/register",
 	defaultHandler: { fetch: handleAccessRequest as any },
 	tokenEndpoint: "/token",
-	// The URL MCP clients connect to. Every token is bound to it.
 	resourceMetadata: { resource: env.MCP_RESOURCE },
 });

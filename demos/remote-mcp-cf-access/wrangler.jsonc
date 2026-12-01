@@ -1,33 +1,21 @@
-/**
- * For more details on how to configure Wrangler, refer to:
- * https://developers.cloudflare.com/workers/wrangler/configuration/
- */
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "mcp-access-oauth",
+  "name": "sombrero-vueltiao-editorial-mcp",
   "main": "src/index.ts",
   "compatibility_date": "2026-03-10",
   "compatibility_flags": ["nodejs_compat"],
-  // The URL MCP clients connect to. Set it to your deployed URL, for example
-  // https://<worker-name>.<your-subdomain>.workers.dev/mcp
   "vars": {
-    "MCP_RESOURCE": "http://localhost:8788/mcp",
+    "MCP_RESOURCE": "https://sombrero-vueltiao-editorial-mcp.sombrerovueltiao.workers.dev/mcp",
+    "EDITORIAL_API_URL": "https://sombrerovueltiao.co/api/integration/editorial/drafts"
   },
   "kv_namespaces": [
     {
       "binding": "OAUTH_KV",
-      "id": "<Add-KV-ID>"
+      "id": "83f96c8de6704497b7ddf82296810227"
     }
   ],
-  "ai": {
-    "binding": "AI"
-  },
-  "observability": {
-    "enabled": true
-  },
-  "dev": {
-    "port": 8788
-  },
+  "observability": { "enabled": true },
+  "dev": { "port": 8788 },
   "secrets": {
     "required": [
       "ACCESS_CLIENT_ID",
@@ -35,7 +23,9 @@
       "ACCESS_TOKEN_URL",
       "ACCESS_AUTHORIZATION_URL",
       "ACCESS_JWKS_URL",
-      "COOKIE_ENCRYPTION_KEY"
+      "COOKIE_ENCRYPTION_KEY",
+      "EDITORIAL_SERVICE_TOKEN_ID",
+      "EDITORIAL_SERVICE_TOKEN_SECRET"
     ]
   }
 }
