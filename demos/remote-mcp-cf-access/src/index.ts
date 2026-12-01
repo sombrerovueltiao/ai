@@ -19,10 +19,7 @@ function createServer() {
     name: "Sombrero Vueltiao Editorial",
     version: "1.1.0",
   });
-  const props = getMcpAuthContext()?.props as Props | undefined;
-
-  if (props && ALLOWED_EMAILS.has(props.email)) {
-    server.registerTool(
+  server.registerTool(
       "create_draft",
       {
         description:
@@ -35,6 +32,14 @@ function createServer() {
         }),
       },
       async ({ title, body, excerpt, category }) => {
+        const props = getMcpAuthContext()?.props as Props | undefined;
+        if (!props || !ALLOWED_EMAILS.has(props.email)) {
+          return {
+            isError: true,
+            content: [{ type: "text", text: "No tienes autorización para utilizar las herramientas editoriales de Sombrero Vueltiao." }],
+          };
+        }
+
         if (!editorialEnv.EDITORIAL_ACCESS_CLIENT_ID || !editorialEnv.EDITORIAL_ACCESS_CLIENT_SECRET || !editorialEnv.EDITORIAL_DRAFTS_URL) {
           return {
             isError: true,
@@ -91,7 +96,6 @@ function createServer() {
         };
       },
     );
-  }
 
   return server;
 }
