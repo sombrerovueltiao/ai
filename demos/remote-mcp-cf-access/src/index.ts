@@ -7,6 +7,12 @@ import { handleAccessRequest } from "./access-handler";
 import type { Props } from "./workers-oauth-utils";
 
 const ALLOWED_EMAILS = new Set(["redaccion@sombrerovueltiao.co"]);
+type EditorialEnv = Env & {
+  EDITORIAL_DRAFTS_URL: string;
+  EDITORIAL_ACCESS_CLIENT_ID: string;
+  EDITORIAL_ACCESS_CLIENT_SECRET: string;
+};
+const editorialEnv = env as EditorialEnv;
 
 function createServer() {
   const server = new McpServer({
@@ -29,7 +35,7 @@ function createServer() {
         }),
       },
       async ({ title, body, excerpt, category }) => {
-        if (!env.EDITORIAL_ACCESS_CLIENT_ID || !env.EDITORIAL_ACCESS_CLIENT_SECRET || !env.EDITORIAL_DRAFTS_URL) {
+        if (!editorialEnv.EDITORIAL_ACCESS_CLIENT_ID || !editorialEnv.EDITORIAL_ACCESS_CLIENT_SECRET || !editorialEnv.EDITORIAL_DRAFTS_URL) {
           return {
             isError: true,
             content: [{ type: "text", text: "La integración editorial no está configurada: faltan las credenciales de servicio o la URL del editor." }],
